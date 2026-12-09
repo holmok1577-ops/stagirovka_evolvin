@@ -1,0 +1,21 @@
+{
+  "name": "hotel-review-agent",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "AI assistant for hotel review responses and maintenance issue extraction",
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "test": "node --test",
+    "check": "node --check src/server.js && node --check src/analyzer.js && node --check public/app.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "dotenv": "18.0.10",
+    "express": "5.3.0",
+    "openai": "7.71.0"
+  }
+}

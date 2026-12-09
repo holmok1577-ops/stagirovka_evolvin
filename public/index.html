@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AI-помощник для обработки отзывов об отелях">
+    <title>Hotel Review Agent</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <div class="ambient ambient-one"></div>
+    <div class="ambient ambient-two"></div>
+
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Hotel Review Agent">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" role="img"><path d="M6 26V9.5L16 4l10 5.5V26h-5v-8H11v8H6Z"/><path d="M11 10h3v3h-3zm7 0h3v3h-3z"/></svg>
+        </span>
+        <span><strong>Hotel Review</strong><small>AI Operations Agent</small></span>
+      </a>
+      <div class="runtime-status" id="runtime-status" aria-live="polite">
+        <span class="pulse"></span>
+        <span>Проверяем соединение</span>
+      </div>
+    </header>
+
+    <main class="page-shell">
+      <section class="hero">
+        <div>
+          <p class="eyebrow">Репутация под контролем</p>
+          <h1>Новый отзыв — готовый ответ и понятная задача для команды</h1>
+          <p class="hero-copy">Агент анализирует обратную связь, находит проблемы отеля и не пропускает обещания, которые нельзя выполнить без согласования.</p>
+        </div>
+        <div class="hero-metric" aria-label="Время обработки">
+          <span>Средний сценарий</span>
+          <strong>&lt; 30 сек</strong>
+          <small>от нового отзыва до черновика</small>
+        </div>
+      </section>
+
+      <section class="workspace">
+        <aside class="panel intake-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="step-label">Новый сигнал</p>
+              <h2>Добавить отзыв</h2>
+            </div>
+            <span class="live-pill"><span></span> мониторинг</span>
+          </div>
+
+          <form id="review-form">
+            <div class="field-row">
+              <label class="field">
+                <span>Площадка</span>
+                <select name="source" required>
+                  <option value="yandex">Яндекс Карты</option>
+                  <option value="2gis">2ГИС</option>
+                  <option value="manual">Другой источник</option>
+                </select>
+              </label>
+              <label class="field rating-field">
+                <span>Оценка</span>
+                <select name="rating" required>
+                  <option value="5">5 ★</option>
+                  <option value="4">4 ★</option>
+                  <option value="3">3 ★</option>
+                  <option value="2">2 ★</option>
+                  <option value="1">1 ★</option>
+                </select>
+              </label>
+            </div>
+
+            <label class="field">
+              <span>Отель</span>
+              <input name="hotel" value="Evolvin Hotel" maxlength="120" required>
+            </label>
+
+            <label class="field">
+              <span>Имя гостя <em>необязательно</em></span>
+              <input name="author" placeholder="Например, Анна" maxlength="80">
+            </label>
+
+            <label class="field">
+              <span>Текст отзыва</span>
+              <textarea name="text" rows="7" minlength="10" maxlength="3000" placeholder="Вставьте новый отзыв — агент сразу начнёт анализ…" required></textarea>
+              <small class="counter"><span id="review-length">0</span> / 3000</small>
+            </label>
+
+            <details class="context-details">
+              <summary>Добавить правила отеля</summary>
+              <label class="field">
+                <span>Подтверждённый контекст</span>
+                <textarea name="hotelContext" rows="4" maxlength="1500" placeholder="Например: компенсации согласует только управляющий; стойка работает круглосуточно."></textarea>
+              </label>
+            </details>
+
+            <div id="form-error" class="form-message error-message" hidden></div>
+            <button class="primary-button" type="submit" id="submit-button">
+              <span class="button-label">Обнаружить и обработать отзыв</span>
+              <span class="button-loader" aria-hidden="true"></span>
+            </button>
+            <p class="privacy-note">Текст обрабатывается на сервере. API-ключ не попадает в браузер.</p>
+          </form>
+        </aside>
+
+        <section class="feed-column" aria-live="polite">
+          <div class="feed-heading">
+            <div>
+              <p class="step-label">Рабочая очередь</p>
+              <h2>Отзывы и ответы</h2>
+            </div>
+            <div class="feed-filters" role="group" aria-label="Фильтр отзывов">
+              <button class="filter-button active" data-filter="all" type="button">Все</button>
+              <button class="filter-button" data-filter="needs_review" type="button">Проверить</button>
+              <button class="filter-button" data-filter="approved" type="button">Готово</button>
+            </div>
+          </div>
+
+          <div id="processing-card" class="processing-card" hidden>
+            <div class="scanner"><span></span></div>
+            <div><strong>Обнаружен новый отзыв</strong><p id="processing-copy">Модель читает текст и проверяет возможные обещания…</p></div>
+          </div>
+
+          <div id="review-list" class="review-list"></div>
+
+          <div id="empty-state" class="empty-state">
+            <div class="empty-icon" aria-hidden="true">
+              <svg viewBox="0 0 48 48"><path d="M12 8h24a4 4 0 0 1 4 4v17a4 4 0 0 1-4 4H23l-9 7v-7h-2a4 4 0 0 1-4-4V12a4 4 0 0 1 4-4Z"/><path d="M16 17h16M16 24h10"/></svg>
+            </div>
+            <h3>Очередь пока пуста</h3>
+            <p>Добавьте первый отзыв слева. Здесь появятся ответ модели, проблемы отеля и проверка обещаний.</p>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

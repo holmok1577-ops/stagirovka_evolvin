@@ -1,0 +1,6 @@
+node_modules/
+.env
+data/reviews.json
+coverage/
+npm-debug.log*
+.DS_Store
